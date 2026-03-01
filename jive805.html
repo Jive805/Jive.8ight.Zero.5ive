@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Jive805 · AI Healing Sanctuary</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #d4a843;
+  --gold2: #f0c96a;
+  --deep: #03050f;
+  --navy: #07102a;
+  --cream: #f5edd8;
+  --parchment: #e8d9b8;
+  --glow: #4a7aff;
+  --text: #e8dfc8;
+  --muted: #7a6d50;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { scroll-behavior:smooth; }
+body { background:var(--deep); color:var(--text); font-family:'EB Garamond',Georgia,serif; font-size:16px; min-height:100vh; overflow-x:hidden; }
+
+/* Background */
+#bg { position:fixed; inset:0; z-index:0;
+  background: radial-gradient(ellipse at 20% 10%, #0d1b4a55 0%, transparent 55%),
+              radial-gradient(ellipse at 80% 90%, #3b0da030 0%, transparent 50%),
+              radial-gradient(ellipse at 50% 50%, #07102a 0%, #03050f 100%); }
+.stars { position:fixed; inset:0; z-index:1; pointer-events:none; }
+
+/* Layout */
+.page { position:relative; z-index:10; max-width:480px; margin:0 auto; padding:0 16px 80px; }
+
+/* Header */
+header { text-align:center; padding:48px 0 24px; animation:fadeDown 1.3s ease both; }
+.cross { font-size:30px; color:var(--gold); display:block; margin-bottom:10px; animation:glowPulse 3s ease-in-out infinite; }
+.brand-sub { font-family:'Cinzel',serif; font-size:9px; letter-spacing:7px; color:var(--gold); opacity:.7; text-transform:uppercase; margin-bottom:10px; }
+h1 { font-family:'Cinzel Decorative',serif; font-size:clamp(20px,6.5vw,34px); font-weight:700;
+  background:linear-gradient(150deg,var(--cream) 0%,var(--gold) 45%,var(--gold2) 70%,#fff 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; line-height:1.25; margin-bottom:8px; }
+.tagline { font-style:italic; font-size:13px; color:var(--muted); }
+.verse-strip { margin:18px 0 0; padding:13px 16px; background:linear-gradient(135deg,#d4a84312,#4a7aff08); border:1px solid #d4a84328; border-radius:12px; font-style:italic; font-size:13px; color:var(--parchment); line-height:1.6; opacity:.9; }
+
+/* Section */
+.section { margin-top:28px; animation:fadeUp 1s ease both; }
+.sec-head { display:flex; align-items:center; gap:9px; margin-bottom:13px; }
+.sec-icon { font-size:17px; }
+.sec-title { font-family:'Cinzel',serif; font-size:10px; letter-spacing:4px; color:var(--gold); text-transform:uppercase; }
+
+/* AI Ask Bar */
+.ask-wrap { position:relative; }
+textarea.ask-input {
+  width:100%; background:linear-gradient(135deg,#ffffff08,#ffffff03); border:1px solid #d4a84322;
+  border-radius:14px; color:var(--text); font-family:'EB Garamond',serif; font-size:15px;
+  padding:13px 15px; resize:none; height:88px; outline:none; transition:border-color .3s; line-height:1.5; }
+textarea.ask-input::placeholder { color:#4a4030; }
+textarea.ask-input:focus { border-color:#d4a84348; }
+
+.btn-gold {
+  width:100%; margin-top:9px; padding:13px; border:none; border-radius:12px;
+  background:linear-gradient(135deg,#c49030,#d4a843,#b8860b); color:#0a0800;
+  font-family:'Cinzel',serif; font-size:10px; letter-spacing:3px; text-transform:uppercase;
+  cursor:pointer; font-weight:700; transition:all .3s; box-shadow:0 4px 18px #d4a84328; }
+.btn-gold:hover { transform:translateY(-1px); box-shadow:0 8px 26px #d4a84348; }
+.btn-gold:disabled { opacity:.45; cursor:not-allowed; transform:none; }
+
+/* AI Response */
+.ai-card { margin-top:13px; background:linear-gradient(135deg,#0d1b4a88,#07102a88); border:1px solid #d4a84320; border-radius:16px; padding:17px; display:none; }
+.ai-card.show { display:block; animation:fadeUp .6s ease both; }
+.ai-header { display:flex; align-items:center; gap:8px; margin-bottom:11px; }
+.ai-ava { width:30px; height:30px; background:linear-gradient(135deg,var(--gold),#b8860b); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; }
+.ai-lbl { font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px; color:var(--gold); }
+.ai-text { font-size:14px; line-height:1.75; color:var(--parchment); white-space:pre-wrap; }
+
+/* Resource Cards */
+.res-grid { display:flex; flex-direction:column; gap:9px; margin-top:13px; }
+.res-card {
+  display:flex; align-items:center; gap:13px; padding:13px 14px;
+  background:linear-gradient(135deg,#ffffff07,#ffffff03); border:1px solid #ffffff10;
+  border-radius:13px; cursor:pointer; text-decoration:none; transition:all .3s;
+  position:relative; overflow:hidden; }
+.res-card::before { content:''; position:absolute; inset:0; background:var(--rc,radial-gradient(circle at 0% 50%,#d4a84315,transparent 60%)); opacity:0; transition:opacity .3s; border-radius:13px; }
+.res-card:hover::before { opacity:1; }
+.res-card:hover { border-color:#d4a84340; transform:translateX(3px); }
+.res-emoji { font-size:22px; flex-shrink:0; }
+.res-info { flex:1; min-width:0; }
+.res-name { font-family:'Cinzel',serif; font-size:11px; letter-spacing:1px; color:var(--cream); display:block; }
+.res-desc { font-size:12px; color:var(--muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.res-tag { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); opacity:.7; margin-top:3px; display:block; }
+.res-arrow { font-size:14px; color:var(--muted); flex-shrink:0; }
+
+/* Category tabs */
+.cat-tabs { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:14px; }
+.cat-tab { padding:6px 13px; border:1px solid #ffffff15; border-radius:20px; font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); cursor:pointer; transition:all .25s; background:transparent; }
+.cat-tab:hover { border-color:var(--gold); color:var(--gold); }
+.cat-tab.active { border-color:var(--gold); color:#0a0800; background:var(--gold); }
+
+/* Chat */
+.chat-box { background:linear-gradient(135deg,#07102a88,#03050f88); border:1px solid #d4a84320; border-radius:18px; overflow:hidden; }
+.chat-msgs { height:260px; overflow-y:auto; padding:15px; display:flex; flex-direction:column; gap:11px; scrollbar-width:thin; scrollbar-color:#d4a84328 transparent; }
+.msg { max-width:86%; padding:10px 13px; border-radius:13px; font-size:13.5px; line-height:1.65; animation:fadeUp .4s ease both; }
+.msg.ai { background:linear-gradient(135deg,#0d1b4a,#07102a); border:1px solid #d4a84322; color:var(--parchment); align-self:flex-start; border-bottom-left-radius:3px; }
+.msg.user { background:linear-gradient(135deg,#c49030,#d4a843); color:#0a0800; align-self:flex-end; border-bottom-right-radius:3px; font-weight:500; }
+.msg.typing { background:linear-gradient(135deg,#0d1b4a,#07102a); border:1px solid #d4a84318; color:#4a4030; align-self:flex-start; font-style:italic; }
+.chat-row { display:flex; border-top:1px solid #d4a84315; padding:9px 11px; gap:8px; align-items:flex-end; }
+#chatIn { flex:1; background:transparent; border:none; color:var(--text); font-family:'EB Garamond',serif; font-size:14px; outline:none; resize:none; height:36px; max-height:88px; line-height:1.5; padding:5px 3px; }
+#chatIn::placeholder { color:#3a3020; }
+.send { background:linear-gradient(135deg,#d4a843,#b8860b); border:none; border-radius:9px; width:36px; height:36px; color:#0a0800; font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all .25s; }
+.send:hover { transform:scale(1.1); }
+
+/* Orb */
+.orb-wrap { display:flex; flex-direction:column; align-items:center; }
+.orb-out { width:150px; height:150px; border-radius:50%; position:relative; display:flex; align-items:center; justify-content:center; animation:breathe 6s ease-in-out infinite; }
+.orb-ring { position:absolute; border-radius:50%; border:1px solid; animation:ripple 4s ease-out infinite; }
+.orb-ring:nth-child(1){width:100%;height:100%;border-color:#d4a84330;}
+.orb-ring:nth-child(2){width:135%;height:135%;border-color:#4a7aff20;animation-delay:1.4s;}
+.orb-ring:nth-child(3){width:168%;height:168%;border-color:#d4a84312;animation-delay:2.8s;}
+.orb-core { width:100px; height:100px; border-radius:50%; background:radial-gradient(circle at 36% 32%,#6a9fff,#1a4adf 40%,#3b0da0 70%,#050010);
+  box-shadow:0 0 45px #4a7aff50,inset 0 0 22px #ffffff12; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; transition:all .3s; z-index:2; }
+.orb-core:hover,.orb-core.on { box-shadow:0 0 65px #4a7aff80,0 0 110px #d4a84330; }
+.orb-hz { font-family:'Cinzel Decorative',serif; font-size:21px; color:#fff; text-shadow:0 0 18px #fff8; }
+.orb-lbl { font-size:8px; letter-spacing:3px; color:#c4b5fd; margin-top:1px; }
+.breath-txt { margin-top:12px; font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); opacity:.55; animation:pulse 6s ease-in-out infinite; }
+
+/* Freq grid */
+.fgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-top:16px; width:100%; }
+.fc { background:linear-gradient(135deg,#ffffff06,#ffffff02); border:1px solid #ffffff0e; border-radius:11px; padding:9px 7px; text-align:center; cursor:pointer; transition:all .3s; }
+.fc:hover { border-color:#d4a84338; }
+.fc.on { border-color:var(--gold); background:linear-gradient(135deg,#d4a84316,#4a7aff0e); box-shadow:0 0 14px #d4a84320; }
+.fc-hz { font-family:'Cinzel',serif; font-size:12px; color:var(--c,var(--gold)); display:block; margin-bottom:1px; }
+.fc-nm { font-size:8px; letter-spacing:1px; color:var(--muted); text-transform:uppercase; }
+
+.pctrl { display:flex; align-items:center; justify-content:center; gap:15px; margin-top:16px; }
+.cb { background:linear-gradient(135deg,#ffffff09,#ffffff04); border:1px solid #ffffff16; border-radius:50%; width:40px; height:40px; color:var(--text); font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .25s; }
+.cb:hover { border-color:var(--gold); color:var(--gold); }
+.pb { width:56px; height:56px; background:linear-gradient(135deg,#d4a843,#b8860b); border:none; border-radius:50%; color:#0a0800; font-size:18px; cursor:pointer; box-shadow:0 0 22px #d4a84350; transition:all .3s; display:flex; align-items:center; justify-content:center; font-weight:bold; }
+.pb:hover { transform:scale(1.08); }
+.vrow { display:flex; align-items:center; gap:9px; margin-top:12px; width:100%; }
+.vrow span { font-size:13px; opacity:.4; }
+input[type=range]{ flex:1;-webkit-appearance:none;height:3px;background:linear-gradient(to right,var(--gold),#4a7aff);border-radius:2px;outline:none; }
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 0 5px var(--gold);cursor:pointer;}
+.npl { text-align:center; font-size:11px; letter-spacing:2px; color:var(--glow); margin-top:9px; min-height:16px; font-style:italic; }
+
+/* Affirmation */
+.aff-box { text-align:center; padding:22px 18px; background:linear-gradient(135deg,#d4a84308,#4a7aff05); border:1px solid #d4a84316; border-radius:15px; }
+.aff-txt { font-family:'Cinzel',serif; font-size:clamp(12px,3.3vw,15px); line-height:1.85; color:var(--cream); transition:opacity .8s; }
+.aff-ref { margin-top:9px; font-size:12px; color:var(--muted); font-style:italic; }
+
+/* Daily Devotional */
+.dev-card { background:linear-gradient(135deg,#0d1b4a99,#07102a99); border:1px solid #d4a84330; border-radius:18px; overflow:hidden; }
+.dev-date { text-align:center; padding:14px 18px 0; font-family:'Cinzel',serif; font-size:9px; letter-spacing:4px; color:var(--gold); opacity:.7; text-transform:uppercase; }
+.dev-verse { text-align:center; padding:16px 20px 6px; font-size:clamp(14px,3.8vw,18px); font-style:italic; color:var(--cream); line-height:1.75; }
+.dev-ref { text-align:center; font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; color:var(--gold); margin-bottom:14px; }
+.dev-divider { height:1px; background:linear-gradient(to right,transparent,#d4a84330,transparent); margin:0 20px; }
+.dev-reflection { padding:16px 20px; font-size:13.5px; line-height:1.8; color:var(--parchment); }
+.dev-prayer { margin:0 16px 16px; padding:13px 16px; background:linear-gradient(135deg,#d4a84310,#4a7aff08); border-left:2px solid var(--gold); border-radius:0 10px 10px 0; font-size:13px; font-style:italic; color:var(--parchment); line-height:1.7; }
+.dev-prayer strong { font-family:'Cinzel',serif; font-size:9px; letter-spacing:3px; color:var(--gold); font-style:normal; display:block; margin-bottom:6px; }
+.dev-loading { text-align:center; padding:40px 20px; color:var(--muted); font-style:italic; font-size:13px; }
+.dev-refresh { display:block; margin:12px auto 16px; padding:8px 20px; background:transparent; border:1px solid #d4a84335; border-radius:20px; font-family:'Cinzel',serif; font-size:9px; letter-spacing:3px; color:var(--gold); cursor:pointer; transition:all .3s; text-transform:uppercase; }
+.dev-refresh:hover { border-color:var(--gold); background:#d4a84312; }
+
+/* Body Frequency Guide */
+.body-freq-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; }
+.bf-card { background:linear-gradient(135deg,#ffffff07,#ffffff02); border:1px solid #ffffff10; border-radius:13px; padding:12px 11px; cursor:pointer; transition:all .3s; position:relative; overflow:hidden; }
+.bf-card:hover { border-color:#d4a84340; transform:translateY(-2px); }
+.bf-card.active { border-color:var(--bfc,var(--gold)); background:linear-gradient(135deg,color-mix(in srgb,var(--bfc,var(--gold)) 12%,transparent),#4a7aff08); box-shadow:0 0 18px color-mix(in srgb,var(--bfc,var(--gold)) 25%,transparent); }
+.bf-emoji { font-size:22px; display:block; margin-bottom:5px; }
+.bf-hz { font-family:'Cinzel',serif; font-size:13px; color:var(--bfc,var(--gold)); display:block; }
+.bf-body { font-size:10px; letter-spacing:1px; color:var(--cream); display:block; margin-top:2px; text-transform:uppercase; }
+.bf-benefit { font-size:11px; color:var(--muted); margin-top:3px; display:block; line-height:1.4; }
+.bf-detail { margin-top:12px; padding:14px 16px; background:linear-gradient(135deg,#0d1b4a88,#07102a88); border:1px solid #d4a84322; border-radius:13px; font-size:13px; line-height:1.75; color:var(--parchment); display:none; animation:fadeUp .4s ease both; }
+.bf-detail.show { display:block; }
+.bf-detail strong { color:var(--gold); font-family:'Cinzel',serif; font-size:10px; letter-spacing:2px; }
+.bf-play-btn { margin-top:10px; display:inline-flex; align-items:center; gap:6px; padding:7px 15px; background:linear-gradient(135deg,#d4a843,#b8860b); border:none; border-radius:20px; font-family:'Cinzel',serif; font-size:9px; letter-spacing:2px; color:#0a0800; cursor:pointer; font-weight:700; transition:all .25s; }
+.bf-play-btn:hover { transform:scale(1.05); }
+
+/* Footer */
+footer { text-align:center; margin-top:44px; padding-top:20px; border-top:1px solid #d4a84312; }
+.ft-logo { font-family:'Cinzel Decorative',serif; font-size:14px; color:var(--gold); letter-spacing:4px; }
+.ft-sub { font-size:9px; letter-spacing:3px; color:#3a3020; margin-top:5px; text-transform:uppercase; }
+
+/* Spinner */
+.spin { display:inline-block; width:13px; height:13px; border:2px solid #d4a84328; border-top-color:var(--gold); border-radius:50%; animation:spinner .7s linear infinite; vertical-align:middle; margin-right:5px; }
+
+/* Animations */
+@keyframes fadeDown{from{opacity:0;transform:translateY(-22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes glowPulse{0%,100%{text-shadow:0 0 18px var(--gold)}50%{text-shadow:0 0 38px var(--gold),0 0 55px var(--gold2)}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
+@keyframes ripple{0%{transform:scale(.85);opacity:.5}100%{transform:scale(1.35);opacity:0}}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:.85}}
+@keyframes spinner{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<canvas class="stars" id="starCanvas"></canvas>
+
+<div class="page">
+
+<!-- HEADER -->
+<header>
+  <span class="cross">✝</span>
+  <div class="brand-sub">Jive805 · AI Healing Sanctuary</div>
+  <h1>Your Complete<br>Healing Portal</h1>
+  <div class="tagline">Scripture · Sound · Science · Support</div>
+  <div class="verse-strip">"He heals the brokenhearted and binds up their wounds." — Psalm 147:3</div>
+</header>
+
+<!-- AI RESOURCE GUIDE -->
+<div class="section">
+  <div class="sec-head"><span class="sec-icon">🤖</span><span class="sec-title">AI Resource Guide · Tell Me Your Need</span></div>
+  <textarea class="ask-input" id="needInput" placeholder="Describe what you need help with... (e.g. 'I need Bible verses for anxiety', 'I want free Christian courses', 'I need mental health support', 'Find me healing music')"></textarea>
+  <button class="btn-gold" id="needBtn" onclick="findResources()">✦ Find My Perfect Resources</button>
+  <div class="ai-card" id="needResult">
+    <div class="ai-header"><div class="ai-ava">✝</div><div class="ai-lbl">Jive805 AI · Resource Guide</div></div>
+    <div class="ai-text" id="needText"></div>
+    <div class="res-grid" id="aiResGrid"></div>
+  </div>
+</div>
+
+<!-- RESOURCE LIBRARY -->
+<div class="section">
+  <div class="sec-head"><span class="sec-icon">🌐</span><span class="sec-title">Free Resource Library</span></div>
+  <div class="cat-tabs">
+    <button class="cat-tab active" onclick="filterCat('all',this)">All</button>
+    <button class="cat-tab" onclick="filterCat('bible',this)">📖 Bible</button>
+    <button class="cat-tab" onclick="filterCat('health',this)">🏥 Health</button>
+    <button class="cat-tab" onclick="filterCat('mental',this)">🧠 Mental</button>
+    <button class="cat-tab" onclick="filterCat('music',this)">🎵 Music</button>
+    <button class="cat-tab" onclick="filterCat('prayer',this)">🙏 Prayer</button>
+    <button class="cat-tab" onclick="filterCat('study',this)">🎓 Study</button>
+    <button class="cat-tab" onclick="filterCat('radio',this)">📻 Radio</button>
+    <button class="cat-tab" onclick="filterCat('holistic',this)">💊 Holistic</button>
+  </div>
+  <div class="res-grid" id="resLibrary"></div>
+</div>
+
+<!-- HEALING FREQUENCIES -->
+<div class="section">
+  <div class="sec-head"><span class="sec-icon">🎵</span><span class="sec-title">Sacred Sound Player</span></div>
+  <div class="orb-wrap">
+    <div class="orb-out">
+      <div class="orb-ring"></div><div class="orb-ring"></div><div class="orb-ring"></div>
+      <div class="orb-core" id="orbCore" onclick="togglePlay()">
+        <span class="orb-hz" id="orbHz">432</span>
+        <span class="orb-lbl">HZ</span>
+      </div>
+    </div>
+    <div class="breath-txt" id="breathTxt">Breathe · Receive · Be Still</div>
+    <div class="fgrid">
+      <div class="fc" style="--c:#34d399" onclick="pickHz(174,this)"><span class="fc-hz">174</span><span class="fc-nm">Foundation</span></div>
+      <div class="fc" style="--c:#6ee7b7" onclick="pickHz(285,this)"><span class="fc-hz">285</span><span class="fc-nm">Restore</span></div>
+      <div class="fc" style="--c:#f472b6" onclick="pickHz(396,this)"><span class="fc-hz">396</span><span class="fc-nm">Liberate</span></div>
+      <div class="fc on" style="--c:#fbbf24" onclick="pickHz(432,this)"><span class="fc-hz">432</span><span class="fc-nm">Harmony</span></div>
+      <div class="fc" style="--c:#818cf8" onclick="pickHz(528,this)"><span class="fc-hz">528</span><span class="fc-nm">Miracle</span></div>
+      <div class="fc" style="--c:#f87171" onclick="pickHz(639,this)"><span class="fc-hz">639</span><span class="fc-nm">Heart</span></div>
+      <div class="fc" style="--c:#60a5fa" onclick="pickHz(741,this)"><span class="fc-hz">741</span><span class="fc-nm">Clarity</span></div>
+      <div class="fc" style="--c:#c084fc" onclick="pickHz(852,this)"><span class="fc-hz">852</span><span class="fc-nm">Intuition</span></div>
+      <div class="fc" style="--c:#fff" onclick="pickHz(963,this)"><span class="fc-hz">963</span><span class="fc-nm">Divine</span></div>
+    </div>
+    <div class="pctrl">
+      <button class="cb" onclick="shiftHz(-1)">&#9664;&#9664;</button>
+      <button class="pb" id="playBtn" onclick="togglePlay()">▶</button>
+      <button class="cb" onclick="shiftHz(1)">&#9654;&#9654;</button>
+    </div>
+    <div class="vrow"><span>🔈</span><input type="range" min="0" max="1" step="0.01" value="0.5" oninput="setVol(this.value)"><span>🔊</span></div>
+    <div class="npl" id="npl">Tap orb or ▶ to begin</div>
+  </div>
+</div>
+
+<!-- AI CHAT -->
+<div class="section">
+  <div class="sec-head"><span class="sec-icon">💬</span><span class="sec-title">AI Healing Chat · 24/7 Support</span></div>
+  <div class="chat-box">
+    <div class="chat-msgs" id="chatMsgs">
+      <div class="msg ai">Peace be with you 🕊️ I am your AI Healing Guide — rooted in Scripture, science, and compassion. I can recommend resources, healing frequencies, Bible verses, or just listen. What's on your heart today?</div>
+    </div>
+    <div class="chat-row">
+      <textarea id="chatIn" placeholder="Share what's on your heart..." onkeydown="chatKey(event)"></textarea>
+      <button class="send" onclick="sendChat()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- DAILY DEVOTIONAL -->
+<div class="section">
+  <div class="sec-head"><span class="sec-icon">🌅</span><span class="sec-title">Daily Devotional · Living Word for Today</span></div>
+  <div class="dev-card">
+    <div class="dev-loading" id="devLoading"><span class="spin"></span> Receiving today's word...</div>
+    <div id="devContent" style="display:none">
+      <div class="dev-date" id="devDate"></div>
+      <div class="dev-verse" id="devVerse"></div>
+      <div class="dev-ref" id="devRef"></div>
+      <div class="dev-divider"></div>
+      <div class="dev-reflection" id="devReflection"></div>
+      <div class="dev-prayer"><strong>✦ Today's Prayer</strong><span id="devPrayer"></span></div>
+      <button class="dev-refresh" onclick="loadDevotion()">↻ New Word for Today</button>
+    </div>
+  </div>
+</div>
+
+<!-- BODY FREQUENCY GUIDE -->
+<div class="section">
+  <div class="sec-head"><span class="sec-icon">🫀</span><span class="sec-title">Body Frequency Guide · Tune Your Temple</span></div>
+  <div class="body-freq-grid" id="bodyFreqGrid"></div>
+  <div class="bf-detail" id="bfDetail"></div>
+</div>
+
+<!-- AFFIRMATIONS -->
+<div class="section">
+  <div class="sec-head"><span class="sec-icon">📖</span><span class="sec-title">Living Word · Daily Affirmations</span></div>
+  <div class="aff-box">
+    <div class="aff-txt" id="affTxt">I am fearfully and wonderfully made.<br>God's healing flows through me now.</div>
+    <div class="aff-ref" id="affRef">— Psalm 139:14</div>
+  </div>
+</div>
+
+<footer>
+  <div class="ft-logo">JIVE805</div>
+  <div class="ft-sub">Healing · Frequency · The Word · Resources</div>
+</footer>
+
+</div><!-- end page -->
+
+<script>
+// ── STARS ──
+(function(){
+  const c=document.getElementById('starCanvas'),ctx=c.getContext('2d');
+  function resize(){c.width=innerWidth;c.height=innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  const s=Array.from({length:180},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.2+.2,a:Math.random(),da:(Math.random()-.5)*.004}));
+  (function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    s.forEach(p=>{p.a+=p.da;if(p.a<.05||p.a>1)p.da*=-1;ctx.beginPath();ctx.arc(p.x*c.width,p.y*c.height,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(220,210,255,${p.a*.65})`;ctx.fill();});
+    requestAnimationFrame(draw);
+  })();
+})();
+
+// ── ALL FREE RESOURCES ──
+const RESOURCES = [
+  // BIBLE
+  {cat:'bible',emoji:'📖',name:'Bible Gateway',desc:'Every Bible version free — NIV, KJV, ESV & more',tag:'Full Bible Access',url:'https://www.biblegateway.com'},
+  {cat:'bible',emoji:'📱',name:'YouVersion Bible App',desc:'Free Bible app, plans & devotionals',tag:'Free App & Web',url:'https://www.bible.com'},
+  {cat:'bible',emoji:'🕊️',name:'Blue Letter Bible',desc:'Deep study tools, concordance, commentaries',tag:'Bible Study',url:'https://www.blueletterbible.org'},
+  {cat:'bible',emoji:'📜',name:'Bible Hub',desc:'Parallel Bibles, interlinear, lexicon',tag:'Advanced Study',url:'https://biblehub.com'},
+  // HEALTH
+  {cat:'health',emoji:'🏥',name:'MedlinePlus',desc:'Free trusted health info from NIH',tag:'Health & Wellness',url:'https://medlineplus.gov'},
+  {cat:'health',emoji:'💪',name:'Healthline',desc:'Symptoms, conditions & wellness guides',tag:'Free Health Info',url:'https://www.healthline.com'},
+  {cat:'health',emoji:'🍎',name:'Choose My Plate (USDA)',desc:'Free nutrition & healthy eating guides',tag:'Nutrition',url:'https://www.myplate.gov'},
+  {cat:'health',emoji:'🏃',name:'CDC Healthy Living',desc:'Exercise, weight, sleep — free government resource',tag:'Lifestyle & Fitness',url:'https://www.cdc.gov/healthyliving'},
+  // MENTAL HEALTH
+  {cat:'mental',emoji:'🧠',name:'988 Suicide & Crisis Lifeline',desc:'Call or text 988 — free 24/7 crisis support',tag:'Crisis · Call 988',url:'https://988lifeline.org'},
+  {cat:'mental',emoji:'💙',name:'NAMI — Mental Health',desc:'Free mental health info, helpline & community',tag:'Mental Health Support',url:'https://www.nami.org'},
+  {cat:'mental',emoji:'🌿',name:'Mental Health America',desc:'Screening tools, resources & self-care',tag:'Free Screening',url:'https://www.mhanational.org'},
+  {cat:'mental',emoji:'🤝',name:'7 Cups',desc:'Free online chat with trained listeners 24/7',tag:'Free Listening',url:'https://www.7cups.com'},
+  {cat:'mental',emoji:'😌',name:'Anxiety & Depression Assoc.',desc:'Free resources for anxiety, depression, PTSD',tag:'ADAA Support',url:'https://adaa.org'},
+  // MUSIC
+  {cat:'music',emoji:'🎵',name:'YouTube · Healing Frequencies',desc:'Hours of free 528Hz, 432Hz binaural beats',tag:'Free Streaming',url:'https://www.youtube.com/results?search_query=healing+frequencies+432hz'},
+  {cat:'music',emoji:'🎧',name:'Spotify · Healing Frequencies',desc:'Free healing music playlists on Spotify',tag:'Free Playlist',url:'https://open.spotify.com/search/healing%20frequencies'},
+  {cat:'music',emoji:'🌊',name:'Insight Timer',desc:'Free meditation & healing sound library',tag:'Free App & Web',url:'https://insighttimer.com'},
+  {cat:'music',emoji:'🔔',name:'Chosic · Solfeggio Tones',desc:'Free online solfeggio frequency player',tag:'Play Instantly',url:'https://www.chosic.com/solfeggio-frequencies/'},
+  // PRAYER
+  {cat:'prayer',emoji:'🙏',name:'PrayerMate',desc:'Free structured daily prayer guides',tag:'Daily Prayer',url:'https://www.prayermate.net'},
+  {cat:'prayer',emoji:'✝️',name:'Pray.com',desc:'Free prayers, devotionals & bedtime content',tag:'Prayer Community',url:'https://pray.com'},
+  {cat:'prayer',emoji:'📿',name:'Daily Prayer',desc:'Free Catholic & Christian daily prayers',tag:'Liturgy of Hours',url:'https://www.universalis.com'},
+  {cat:'prayer',emoji:'🕯️',name:'Upper Room Devotionals',desc:'Free daily devotional since 1935',tag:'Daily Devotional',url:'https://www.upperroom.org'},
+  // STUDY
+  {cat:'study',emoji:'🎓',name:'Bible Project',desc:'Free animated Bible videos & courses',tag:'Free Video Courses',url:'https://bibleproject.com'},
+  {cat:'study',emoji:'📚',name:'Coursera · Christianity',desc:'Free auditable theology & Christianity courses',tag:'University Level Free',url:'https://www.coursera.org/search?query=christianity'},
+  {cat:'study',emoji:'🏛️',name:'Global Christian University',desc:'Free online Bible & ministry courses',tag:'Free Certification',url:'https://www.globalchristianuniversity.org'},
+  {cat:'study',emoji:'✨',name:'Desiring God',desc:'Free articles, sermons & Bible study by Piper',tag:'Free Library',url:'https://www.desiringgod.org'},
+  // RADIO
+  {cat:'radio',emoji:'📻',name:'K-LOVE Radio',desc:'Free Christian music & encouragement 24/7',tag:'Live Stream Free',url:'https://www.klove.com/listen/stream/'},
+  {cat:'radio',emoji:'🎙️',name:'Air1 Radio',desc:'Free contemporary Christian music stream',tag:'Free Stream',url:'https://www.air1.com/listen/stream/'},
+  {cat:'radio',emoji:'🕊️',name:'Moody Radio',desc:'Free Bible teaching & Christian talk radio',tag:'Teaching & Music',url:'https://www.moodyradio.org/listen/'},
+  {cat:'radio',emoji:'🌟',name:'Focus on the Family Radio',desc:'Free family & faith radio broadcast',tag:'Free Broadcast',url:'https://www.focusonthefamily.com/radio/'},
+  // HOLISTIC
+  {cat:'holistic',emoji:'💊',name:'National Center for CAM (NIH)',desc:'Free integrative & complementary medicine info',tag:'Science-Based Holistic',url:'https://www.nccih.nih.gov'},
+  {cat:'holistic',emoji:'🌱',name:'Healthline · Natural Remedies',desc:'Evidence-based natural healing guides',tag:'Natural Health',url:'https://www.healthline.com/nutrition'},
+  {cat:'holistic',emoji:'🧘',name:'Mindful.org',desc:'Free mindfulness, meditation & healing guides',tag:'Mind-Body Healing',url:'https://www.mindful.org'},
+  {cat:'holistic',emoji:'☕',name:'Dr. Axe · Natural Health',desc:'Free natural remedies, herbs & essential oils',tag:'Holistic Living',url:'https://draxe.com'},
+];
+
+// Render resource library
+function renderLib(cat){
+  const grid=document.getElementById('resLibrary');
+  grid.innerHTML='';
+  RESOURCES.filter(r=>cat==='all'||r.cat===cat).forEach(r=>{
+    const a=document.createElement('a');
+    a.className='res-card'; a.href=r.url; a.target='_blank'; a.rel='noopener noreferrer';
+    a.innerHTML=`<span class="res-emoji">${r.emoji}</span>
+      <div class="res-info">
+        <span class="res-name">${r.name}</span>
+        <span class="res-desc">${r.desc}</span>
+        <span class="res-tag">${r.tag}</span>
+      </div>
+      <span class="res-arrow">→</span>`;
+    grid.appendChild(a);
+  });
+}
+renderLib('all');
+
+function filterCat(cat,btn){
+  document.querySelectorAll('.cat-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderLib(cat);
+}
+
+// ── AUDIO ENGINE ──
+let actx,mgain,o1,o2,playing=false,curHz=432;
+const hzList=[174,285,396,432,528,639,741,852,963];
+let hzIdx=3,recHz=528;
+
+function getACtx(){
+  if(!actx){actx=new(window.AudioContext||window.webkitAudioContext)();mgain=actx.createGain();mgain.gain.value=.5;mgain.connect(actx.destination);}
+  return actx;
+}
+function startHz(hz){
+  const c=getACtx();stopHz();
+  o1=c.createOscillator();o1.type='sine';o1.frequency.value=hz;
+  o2=c.createOscillator();o2.type='sine';o2.frequency.value=hz+4;
+  const g2=c.createGain();g2.gain.value=.11;
+  o1.connect(mgain);o2.connect(g2);g2.connect(actx.destination);
+  o1.start();o2.start();playing=true;
+  document.getElementById('playBtn').textContent='⏸';
+  document.getElementById('orbCore').classList.add('on');
+  document.getElementById('npl').textContent='♪ Playing '+hz+' Hz · '+hzName(hz);
+}
+function stopHz(){try{if(o1)o1.stop();if(o2)o2.stop();}catch(e){}o1=o2=null;playing=false;
+  document.getElementById('playBtn').textContent='▶';
+  document.getElementById('orbCore').classList.remove('on');
+  document.getElementById('npl').textContent='Tap orb or ▶ to begin';}
+function togglePlay(){playing?stopHz():startHz(curHz);}
+function setVol(v){if(mgain)mgain.gain.value=parseFloat(v);}
+function hzName(hz){return{174:'Foundation',285:'Restoration',396:'Liberation',432:'Harmony',528:'Miracle',639:'Heart',741:'Clarity',852:'Intuition',963:'Divine'}[hz]||'';}
+function pickHz(hz,el){
+  document.querySelectorAll('.fc').forEach(c=>c.classList.remove('on'));el.classList.add('on');
+  curHz=hz;hzIdx=hzList.indexOf(hz);document.getElementById('orbHz').textContent=hz;
+  if(playing){stopHz();startHz(hz);}else document.getElementById('npl').textContent='Selected: '+hz+' Hz · '+hzName(hz);
+}
+function shiftHz(d){hzIdx=(hzIdx+d+hzList.length)%hzList.length;const hz=hzList[hzIdx];const c=document.querySelectorAll('.fc')[hzIdx];if(c)pickHz(hz,c);}
+
+// Breath cycle
+const bPhrases=['Breathe In · Receive','Hold · Be Still','Breathe Out · Release','Rest · Be Healed'];
+let bIdx=0;setInterval(()=>{bIdx=(bIdx+1)%bPhrases.length;document.getElementById('breathTxt').textContent=bPhrases[bIdx];},3000);
+
+// ── CLAUDE API ──
+const SYS = `You are a compassionate AI Healing Guide for Jive805 — a Biblical Christian healing sanctuary. You combine Scripture, prayer, healing frequencies, and holistic wellness.
+
+You have access to these free resource categories:
+- Bible: BibleGateway, YouVersion, Blue Letter Bible, Bible Hub
+- Health: MedlinePlus, Healthline, CDC, MyPlate
+- Mental Health: 988 Crisis Line, NAMI, 7 Cups, Mental Health America, ADAA
+- Healing Music: YouTube healing frequencies, Spotify, Insight Timer, Chosic
+- Prayer: PrayerMate, Pray.com, Upper Room, Universalis
+- Bible Study: Bible Project, Coursera theology, Desiring God
+- Christian Radio: K-LOVE, Air1, Moody Radio, Focus on the Family
+- Holistic: NIH NCCIH, Healthline Natural, Mindful.org, Dr. Axe
+
+Always:
+- Speak with warmth, Biblical authority and compassion (KJV preferred)
+- Recommend specific resources by name when helpful
+- Recommend specific healing frequencies (174-963 Hz) when appropriate
+- Reference Scripture naturally
+- Keep responses concise but deeply meaningful (3-5 sentences)
+- When recommending a frequency include: FREQUENCY: [hz] Hz`;
+
+async function callAI(messages,sys){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys||SYS,messages})});
+  const d=await r.json();
+  return d.content?.map(b=>b.text||'').join('')||'The Spirit is moving — please try again.';
+}
+
+// ── AI RESOURCE FINDER ──
+async function findResources(){
+  const need=document.getElementById('needInput').value.trim();
+  if(!need)return;
+  const btn=document.getElementById('needBtn');
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span> Finding Your Resources...';
+  const card=document.getElementById('needResult');card.classList.add('show');
+  document.getElementById('needText').textContent='';
+  document.getElementById('aiResGrid').innerHTML='';
+
+  try{
+    const resp=await callAI([{role:'user',content:`I need help with: ${need}\n\nPlease:\n1. Offer a Biblical word of encouragement\n2. Recommend the best free resources from your library for my specific need\n3. Suggest a healing frequency if appropriate\n\nList recommended resources as: RESOURCE: [exact resource name]`}]);
+
+    // Clean response — remove FREQUENCY and RESOURCE lines from display text
+    const displayText=resp.replace(/FREQUENCY:.*$/gm,'').replace(/RESOURCE:.*$/gm,'').trim();
+    document.getElementById('needText').textContent=displayText;
+
+    // Extract resource recommendations
+    const resPat=/RESOURCE:\s*([^\n]+)/gi;
+    const mentioned=[];let m;
+    while((m=resPat.exec(resp))!==null)mentioned.push(m[1].trim().toLowerCase());
+
+    const matched=RESOURCES.filter(r=>mentioned.some(name=>r.name.toLowerCase().includes(name)||name.includes(r.name.toLowerCase().split(' ')[0])));
+    // Fallback: keyword match from need text
+    const keywords=need.toLowerCase();
+    let extra=[];
+    if(matched.length<3){
+      if(keywords.includes('bible')||keywords.includes('scripture')||keywords.includes('word'))extra.push(...RESOURCES.filter(r=>r.cat==='bible'));
+      if(keywords.includes('mental')||keywords.includes('anxiety')||keywords.includes('depress')||keywords.includes('crisis'))extra.push(...RESOURCES.filter(r=>r.cat==='mental'));
+      if(keywords.includes('health')||keywords.includes('wellness')||keywords.includes('pain'))extra.push(...RESOURCES.filter(r=>r.cat==='health'));
+      if(keywords.includes('music')||keywords.includes('sound')||keywords.includes('frequency'))extra.push(...RESOURCES.filter(r=>r.cat==='music'));
+      if(keywords.includes('prayer')||keywords.includes('pray')||keywords.includes('devotion'))extra.push(...RESOURCES.filter(r=>r.cat==='prayer'));
+      if(keywords.includes('study')||keywords.includes('learn')||keywords.includes('course'))extra.push(...RESOURCES.filter(r=>r.cat==='study'));
+      if(keywords.includes('radio')||keywords.includes('podcast')||keywords.includes('listen'))extra.push(...RESOURCES.filter(r=>r.cat==='radio'));
+      if(keywords.includes('natural')||keywords.includes('holistic')||keywords.includes('herb'))extra.push(...RESOURCES.filter(r=>r.cat==='holistic'));
+    }
+
+    const final=[...new Set([...matched,...extra])].slice(0,6);
+    const grid=document.getElementById('aiResGrid');
+    final.forEach(r=>{
+      const a=document.createElement('a');
+      a.className='res-card';a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';
+      a.innerHTML=`<span class="res-emoji">${r.emoji}</span>
+        <div class="res-info"><span class="res-name">${r.name}</span>
+        <span class="res-desc">${r.desc}</span>
+        <span class="res-tag">✦ AI Recommended · ${r.tag}</span></div>
+        <span class="res-arrow">→</span>`;
+      grid.appendChild(a);
+    });
+
+    // Extract freq
+    const fm=resp.match(/FREQUENCY:\s*(\d+)\s*Hz/i);
+    if(fm){const hz=parseInt(fm[1]);const idx=hzList.indexOf(hz);const fc=document.querySelectorAll('.fc')[idx];if(fc)pickHz(hz,fc);}
+
+  }catch(e){
+    document.getElementById('needText').textContent='Peace be with you. Please try again in a moment. 🕊️';
+  }
+  btn.disabled=false;btn.innerHTML='✦ Find My Perfect Resources';
+}
+
+// ── CHAT ──
+const chatHist=[];
+function addMsg(text,role){
+  const box=document.getElementById('chatMsgs');
+  const d=document.createElement('div');d.className='msg '+(role==='user'?'user':'ai');d.textContent=text;
+  box.appendChild(d);box.scrollTop=box.scrollHeight;return d;
+}
+function addTyping(){const box=document.getElementById('chatMsgs');const d=document.createElement('div');d.className='msg typing';d.id='typ';d.textContent='Seeking wisdom...';box.appendChild(d);box.scrollTop=box.scrollHeight;}
+function rmTyping(){const t=document.getElementById('typ');if(t)t.remove();}
+
+async function sendChat(){
+  const inp=document.getElementById('chatIn');const txt=inp.value.trim();if(!txt)return;
+  inp.value='';inp.style.height='36px';
+  addMsg(txt,'user');chatHist.push({role:'user',content:txt});addTyping();
+  try{
+    const rep=await callAI(chatHist);rmTyping();addMsg(rep,'ai');chatHist.push({role:'assistant',content:rep});
+    if(chatHist.length>20)chatHist.splice(0,2);
+    // Auto freq
+    const fm=rep.match(/FREQUENCY:\s*(\d+)\s*Hz/i);
+    if(fm){const hz=parseInt(fm[1]);const idx=hzList.indexOf(hz);const fc=document.querySelectorAll('.fc')[idx];if(fc)pickHz(hz,fc);}
+  }catch(e){rmTyping();addMsg('Peace be with you — please try again in a moment. 🕊️','ai');}
+}
+function chatKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}}
+document.getElementById('chatIn').addEventListener('input',function(){this.style.height='36px';this.style.height=Math.min(this.scrollHeight,88)+'px';});
+
+// ── DAILY DEVOTIONAL ──
+const DEV_SYS = `You are a warm, Spirit-filled devotional writer for Jive805 — a Biblical Christian healing sanctuary. Write in KJV-style language with deep compassion and Biblical authority.`;
+
+async function loadDevotion(){
+  document.getElementById('devLoading').style.display='block';
+  document.getElementById('devContent').style.display='none';
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const now=new Date();
+  const dateStr=days[now.getDay()]+', '+months[now.getMonth()]+' '+now.getDate()+', '+now.getFullYear();
+  document.getElementById('devDate').textContent='✦ '+dateStr+' ✦';
+
+  try{
+    const prompt=`Create a daily devotional for today (${dateStr}). Respond ONLY in this exact JSON format with no extra text:
+{
+  "verse": "The full Scripture verse text here",
+  "reference": "Book Chapter:Verse (KJV)",
+  "reflection": "A 3-4 sentence reflection on this verse applying it to healing, peace, and daily life. Warm and pastoral tone.",
+  "prayer": "A short 2-3 sentence prayer the reader can pray aloud. First person. Begin with 'Father...' or 'Lord...' or 'Heavenly Father...'"
+}`;
+    const resp=await callAI([{role:'user',content:prompt}],DEV_SYS);
+    const clean=resp.replace(/```json|```/g,'').trim();
+    const data=JSON.parse(clean);
+    document.getElementById('devVerse').textContent='"'+data.verse+'"';
+    document.getElementById('devRef').textContent='— '+data.reference;
+    document.getElementById('devReflection').textContent=data.reflection;
+    document.getElementById('devPrayer').textContent=data.prayer;
+    document.getElementById('devLoading').style.display='none';
+    document.getElementById('devContent').style.display='block';
+  }catch(e){
+    document.getElementById('devLoading').textContent='"He heals the brokenhearted and binds up their wounds." — Psalm 147:3\n\nRefresh to receive today\'s devotional.';
+  }
+}
+loadDevotion();
+
+// ── BODY FREQUENCY GUIDE ──
+const BODY_FREQS = [
+  {hz:174,emoji:'🦴',body:'Bones & Pain',color:'#34d399',benefit:'Natural pain relief · Foundation of body',scripture:'He healeth all thy diseases — Ps 103:3',detail:'174 Hz is the lowest Solfeggio frequency, associated with reducing physical pain and giving organs a sense of security. It works on the skeletal system and helps the body feel safe enough to begin healing. Ideal for chronic pain, inflammation, and physical recovery.'},
+  {hz:285,emoji:'🔋',body:'Tissue & Cells',color:'#6ee7b7',benefit:'Cell regeneration · Wound healing',scripture:'I am the LORD that healeth thee — Ex 15:26',detail:'285 Hz influences energy fields and helps restore tissues and organs to their original state. It signals cells to repair damage and regenerate. Particularly beneficial for cuts, burns, wounds, or post-surgery recovery.'},
+  {hz:396,emoji:'😰',body:'Stress & Fear',color:'#f472b6',benefit:'Releases guilt · Calms the nervous system',scripture:'Fear thou not; for I am with thee — Isa 41:10',detail:'396 Hz liberates the energy blocked by fear, guilt, and grief. It works on the limbic system and adrenal glands, helping the body exit fight-or-flight mode. Ideal for anxiety, PTSD, and emotional trauma.'},
+  {hz:432,emoji:'❤️',body:'Heart & Blood',color:'#fbbf24',benefit:'Lowers blood pressure · Heart coherence',scripture:'Create in me a clean heart, O God — Ps 51:10',detail:'432 Hz resonates with the natural frequency of the universe and the human heart. Studies suggest it reduces stress hormones, lowers heart rate variability, and promotes cardiovascular coherence. Deeply calming for the whole body.'},
+  {hz:528,emoji:'🧬',body:'DNA & Immunity',color:'#818cf8',benefit:'DNA repair · Immune boost',scripture:'Fearfully and wonderfully made — Ps 139:14',detail:'528 Hz is known as the "Miracle Frequency." It is used by genetic biochemists to repair DNA. It stimulates the immune system and promotes cellular health. Excellent for recovery from illness and for overall vitality.'},
+  {hz:639,emoji:'🤝',body:'Heart & Relationships',color:'#f87171',benefit:'Emotional balance · Healing connections',scripture:'Love one another as I have loved you — Jn 15:12',detail:'639 Hz enhances communication, understanding, tolerance, and love. It works on the heart chakra and balances emotions. Ideal for healing relationship wounds, grief, loneliness, and restoring emotional health.'},
+  {hz:741,emoji:'🧠',body:'Mind & Toxins',color:'#60a5fa',benefit:'Mental clarity · Cellular cleanse',scripture:'Transformed by the renewing of your mind — Rm 12:2',detail:'741 Hz helps purge toxins from cells and promotes problem-solving and self-expression. It supports liver and kidney function and helps clear mental fog, negative thought patterns, and electromagnetic pollution.'},
+  {hz:852,emoji:'👁️',body:'Intuition & Spirit',color:'#c084fc',benefit:'Spiritual awakening · Inner vision',scripture:'The spirit of man is the candle of the LORD — Pr 20:27',detail:'852 Hz awakens intuition and aligns the body with the higher self. It helps return to spiritual order and elevates awareness. Beneficial for depression, disconnection, and seeking deeper spiritual connection with God.'},
+  {hz:963,emoji:'✨',body:'Crown & Nervous System',color:'#ffffff',benefit:'Divine connection · Whole-body harmony',scripture:'Be still and know that I am God — Ps 46:10',detail:'963 Hz is associated with the pineal gland (the "Third Eye") and the nervous system. It activates the crown and promotes a sense of divine connection, oneness, and deep peace. The highest Solfeggio frequency — body and spirit in complete harmony.'},
+];
+
+let activeBF=null;
+function renderBodyFreqs(){
+  const grid=document.getElementById('bodyFreqGrid');
+  BODY_FREQS.forEach(f=>{
+    const d=document.createElement('div');
+    d.className='bf-card';
+    d.style.setProperty('--bfc',f.color);
+    d.innerHTML=`<span class="bf-emoji">${f.emoji}</span>
+      <span class="bf-hz">${f.hz} Hz</span>
+      <span class="bf-body">${f.body}</span>
+      <span class="bf-benefit">${f.benefit}</span>`;
+    d.onclick=()=>selectBodyFreq(f,d);
+    grid.appendChild(d);
+  });
+}
+function selectBodyFreq(f,el){
+  document.querySelectorAll('.bf-card').forEach(c=>c.classList.remove('active'));
+  const detail=document.getElementById('bfDetail');
+  if(activeBF===f.hz){
+    detail.classList.remove('show');activeBF=null;return;
+  }
+  el.classList.add('active');activeBF=f.hz;
+  detail.innerHTML=`<strong>🎵 ${f.hz} Hz · ${f.body}</strong><br><br>${f.detail}<br><br>
+    <em style="font-size:12px;color:var(--gold);display:block;margin-bottom:10px">"${f.scripture}"</em>
+    <button class="bf-play-btn" onclick="playBodyFreq(${f.hz})">▶ Play ${f.hz} Hz Now</button>`;
+  detail.classList.add('show');
+  detail.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function playBodyFreq(hz){
+  const idx=hzList.indexOf(hz);
+  const fc=document.querySelectorAll('.fc')[idx];
+  if(fc){pickHz(hz,fc);startHz(hz);}
+  document.querySelector('.section:nth-child(3)').scrollIntoView({behavior:'smooth'});
+}
+renderBodyFreqs();
+
+// ── AFFIRMATIONS ──
+const AFFS=[
+  {t:'I am fearfully and wonderfully made.\nGod\'s healing flows through me now.',r:'— Psalm 139:14'},
+  {t:'By His stripes, I am healed.\nI receive this healing now.',r:'— Isaiah 53:5'},
+  {t:'The Lord is my shepherd;\nI shall not want.',r:'— Psalm 23:1'},
+  {t:'I can do all things through Christ\nwho strengthens me.',r:'— Philippians 4:13'},
+  {t:'God has not given me a spirit of fear,\nbut of power, love, and a sound mind.',r:'— 2 Timothy 1:7'},
+  {t:'Be still, and know that I am God.\nHis peace floods my soul.',r:'— Psalm 46:10'},
+  {t:'The Lord heals all my diseases\nand redeems my life.',r:'— Psalm 103:3'},
+  {t:'He gives power to the faint\nand strength to the powerless.',r:'— Isaiah 40:29'},
+  {t:'I am the head and not the tail,\nabove only and not beneath.',r:'— Deuteronomy 28:13'},
+  {t:'The joy of the Lord\nis my strength.',r:'— Nehemiah 8:10'},
+];
+let aIdx=0;
+setInterval(()=>{
+  const el=document.getElementById('affTxt'),ve=document.getElementById('affRef');
+  el.style.opacity=0;setTimeout(()=>{aIdx=(aIdx+1)%AFFS.length;el.textContent=AFFS[aIdx].t;ve.textContent=AFFS[aIdx].r;el.style.opacity=1;},800);
+},8000);
+</script>
+</body>
+</html>
